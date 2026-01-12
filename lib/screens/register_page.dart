@@ -15,7 +15,8 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  // 🔹 Fungsi untuk menampilkan popup lupa password
+  bool _obscurePassword = true;
+
   void _showForgotPasswordPopup() {
     showModalBottomSheet(
       context: context,
@@ -24,7 +25,24 @@ class _RegisterPageState extends State<RegisterPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
-      builder: (context) => const ForgotPasswordPopup(),
+      builder: (_) => const ForgotPasswordPopup(),
+    );
+  }
+
+  void _register() {
+    String email = _emailController.text.trim();
+    String password = _passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RegisterNamePage(
+          email: email,
+          password: password,
+        ),
+      ),
     );
   }
 
@@ -40,14 +58,12 @@ class _RegisterPageState extends State<RegisterPage> {
             children: [
               const SizedBox(height: 40),
 
-              // 🐼 Logo
               Image.asset(
                 "images/sleepy_panda.png",
                 height: 120,
               ),
               const SizedBox(height: 20),
 
-              const SizedBox(height: 8),
               Text(
                 'Daftar menggunakan email yang valid\nuntuk melanjutkan',
                 textAlign: TextAlign.center,
@@ -55,17 +71,16 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
               const SizedBox(height: 40),
 
-              // Input Email
-              _buildTextField("Email", Icons.email_outlined,
-                  controller: _emailController),
+              _buildTextField(
+                "Email",
+                Icons.email_outlined,
+                controller: _emailController,
+              ),
               const SizedBox(height: 20),
 
-              // Input Password
-              _buildTextField("Password", Icons.lock_outline,
-                  controller: _passwordController, obscure: true),
+              _buildPasswordField(),
               const SizedBox(height: 12),
 
-              // 🔹 Lupa Password (klik bisa munculkan popup)
               Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
@@ -81,24 +96,10 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
               const SizedBox(height: 30),
 
-              // Tombol Daftar
-              _buildButton(context, "Daftar", () {
-                String email = _emailController.text.trim();
-                String password = _passwordController.text.trim();
+              _buildButton(context, "Daftar", _register),
 
-                if (email.isNotEmpty && password.isNotEmpty) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          RegisterNamePage(email: email, password: password),
-                    ),
-                  );
-                }
-              }),
               const SizedBox(height: 25),
 
-              // Sudah punya akun
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -131,9 +132,8 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  // Widget Input
   Widget _buildTextField(String hint, IconData icon,
-      {bool obscure = false, TextEditingController? controller}) {
+      {TextEditingController? controller}) {
     return Container(
       width: 306,
       height: 50,
@@ -144,7 +144,6 @@ class _RegisterPageState extends State<RegisterPage> {
       ),
       child: TextField(
         controller: controller,
-        obscureText: obscure,
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           icon: Icon(icon, color: Colors.white54),
@@ -156,8 +155,42 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  // Widget Tombol
-  Widget _buildButton(BuildContext context, String text, VoidCallback onPressed) {
+  Widget _buildPasswordField() {
+    return Container(
+      width: 306,
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF272E49),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: TextField(
+        controller: _passwordController,
+        obscureText: _obscurePassword,
+        style: const TextStyle(color: Colors.white),
+        decoration: InputDecoration(
+          icon: const Icon(Icons.lock_outline, color: Colors.white54),
+          hintText: "Password",
+          hintStyle: const TextStyle(color: Colors.white54),
+          border: InputBorder.none,
+          suffixIcon: IconButton(
+            icon: Icon(
+              _obscurePassword ? Icons.visibility_off : Icons.visibility,
+              color: Colors.white54,
+            ),
+            onPressed: () {
+              setState(() {
+                _obscurePassword = !_obscurePassword;
+              });
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildButton(
+      BuildContext context, String text, VoidCallback onPressed) {
     return SizedBox(
       width: 306,
       height: 50,

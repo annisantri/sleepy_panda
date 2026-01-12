@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'register_birth_page.dart';
 
 class RegisterGenderPage extends StatefulWidget {
@@ -15,7 +16,10 @@ class RegisterGenderPage extends StatefulWidget {
 class _RegisterGenderPageState extends State<RegisterGenderPage> {
   String selected = 'Wanita';
 
-  void _next() {
+  Future<void> _next() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('gender', selected);
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -41,70 +45,69 @@ class _RegisterGenderPageState extends State<RegisterGenderPage> {
               const SizedBox(height: 40),
               Align(
                 alignment: Alignment.topLeft,
-                child: Text('Hi${widget.name.split(' ').first}!', style: GoogleFonts.urbanist(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                child: Text(
+                  'Hi ${widget.name.split(' ').first}!',
+                  style: GoogleFonts.urbanist(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
               ),
               const SizedBox(height: 6),
               Align(
                 alignment: Alignment.topLeft,
-                child: Text('Pilih gender kamu, agar kami bisa mengenal kamu lebih baik.', style: GoogleFonts.urbanist(fontSize: 12, color: Colors.white70)),
+                child: Text(
+                  'Pilih gender kamu, agar kami bisa mengenal kamu lebih baik.',
+                  style: GoogleFonts.urbanist(
+                    fontSize: 12,
+                    color: Colors.white70,
+                  ),
+                ),
               ),
               const SizedBox(height: 40),
 
-              // option 1
               GestureDetector(
                 onTap: () {
                   setState(() => selected = 'Wanita');
                   _next();
                 },
-                child: Container(
-                  width: 306,
-                  height: 50,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: selected == 'Wanita' ? const Color(0xFF1E4E48) : const Color(0xFF272E49),
-                    borderRadius: BorderRadius.circular(12),
-                    border: selected == 'Wanita' ? Border.all(color: const Color(0xFF00C6B9), width: 2) : null,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.female, color: Colors.white70),
-                      const SizedBox(width: 12),
-                      Text('Wanita', style: GoogleFonts.urbanist(color: Colors.white)),
-                    ],
-                  ),
-                ),
+                child: _genderBox('Wanita', Icons.female),
               ),
-
               const SizedBox(height: 12),
-
               GestureDetector(
                 onTap: () {
                   setState(() => selected = 'Pria');
                   _next();
                 },
-                child: Container(
-                  width: 306,
-                  height: 50,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: selected == 'Pria' ? const Color(0xFF1E4E48) : const Color(0xFF272E49),
-                    borderRadius: BorderRadius.circular(12),
-                    border: selected == 'Pria' ? Border.all(color: const Color(0xFF00C6B9), width: 2) : null,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.male, color: Colors.white70),
-                      const SizedBox(width: 12),
-                      Text('Pria', style: GoogleFonts.urbanist(color: Colors.white)),
-                    ],
-                  ),
-                ),
+                child: _genderBox('Pria', Icons.male),
               ),
-
               const Spacer(),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _genderBox(String text, IconData icon) {
+    return Container(
+      width: 306,
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: selected == text ? const Color(0xFF1E4E48) : const Color(0xFF272E49),
+        borderRadius: BorderRadius.circular(12),
+        border: selected == text
+            ? Border.all(color: const Color(0xFF00C6B9), width: 2)
+            : null,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.white70),
+          const SizedBox(width: 12),
+          Text(text, style: GoogleFonts.urbanist(color: Colors.white)),
+        ],
       ),
     );
   }

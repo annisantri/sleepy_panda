@@ -16,7 +16,6 @@ class WelcomePage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
 
-              // LOGO
               Image.asset(
                 'images/sleepy_panda.png',
                 width: 150,
@@ -24,7 +23,6 @@ class WelcomePage extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // TITLE
               Text(
                 'Sleepy Panda',
                 style: GoogleFonts.urbanist(
@@ -34,9 +32,8 @@ class WelcomePage extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 120), // jarak ke subtitle + tombol
+              const SizedBox(height: 120),
 
-              // SUBTITLE
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: Text(
@@ -52,7 +49,6 @@ class WelcomePage extends StatelessWidget {
 
               const SizedBox(height: 25),
 
-              // BUTTON MASUK
               SizedBox(
                 width: 260,
                 height: 48,
@@ -82,7 +78,6 @@ class WelcomePage extends StatelessWidget {
 
               const SizedBox(height: 15),
 
-              // BUTTON DAFTAR
               SizedBox(
                 width: 260,
                 height: 48,

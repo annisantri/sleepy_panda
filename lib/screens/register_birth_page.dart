@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'register_height_page.dart';
 
@@ -7,82 +8,121 @@ class RegisterBirthPage extends StatefulWidget {
   final String password;
   final String name;
   final String gender;
-  const RegisterBirthPage({required this.email, required this.password, required this.name, required this.gender, super.key});
+
+  const RegisterBirthPage({
+    super.key,
+    required this.email,
+    required this.password,
+    required this.name,
+    required this.gender,
+  });
 
   @override
   State<RegisterBirthPage> createState() => _RegisterBirthPageState();
 }
 
 class _RegisterBirthPageState extends State<RegisterBirthPage> {
-  DateTime? picked;
+  DateTime selectedDate = DateTime(1997, 2, 14);
 
-  Future<void> _pickDate() async {
-    DateTime initial = DateTime(1994, 1, 1);
-    DateTime? d = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
-      builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(dialogBackgroundColor: const Color(0xFF1E2140), colorScheme: ColorScheme.dark()),
-        child: child!,
+  void _goNext() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RegisterHeightPage(
+          email: widget.email,
+          password: widget.password,
+          name: widget.name,
+          gender: widget.gender,
+          birth: selectedDate,
+        ),
       ),
     );
-    if (d != null) {
-      setState(() => picked = d);
-      // auto next after short delay for UX
-      Future.delayed(const Duration(milliseconds: 300), () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => RegisterHeightPage(
-              email: widget.email,
-              password: widget.password,
-              name: widget.name,
-              gender: widget.gender,
-              birth: picked!,
-            ),
-          ),
-        );
-      });
-    }
   }
 
-  String _format(DateTime d) {
-    return '${d.day.toString().padLeft(2,'0')} / ${d.month.toString().padLeft(2,'0')} / ${d.year}';
-  }
+  String _format(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')} / ${d.month.toString().padLeft(2, '0')} / ${d.year}';
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF1E2140),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Column(
-            children: [
-              const SizedBox(height: 40),
-              Align(alignment: Alignment.topLeft, child: Text('Terima kasih!', style: GoogleFonts.urbanist(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white))),
-              const SizedBox(height: 6),
-              Align(alignment: Alignment.topLeft, child: Text('Sekarang, kapan tanggal lahir mu?', style: GoogleFonts.urbanist(fontSize: 12, color: Colors.white70))),
-              const SizedBox(height: 60),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _goNext,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 40),
 
-              InkWell(
-                onTap: _pickDate,
-                child: Container(
-                  width: 306,
-                  height: 50,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: const Color(0xFF272E49), borderRadius: BorderRadius.circular(12)),
-                  child: Text(
-                    picked == null ? '01 / 01 / 1994' : _format(picked!),
-                    style: GoogleFonts.urbanist(color: Colors.white, fontWeight: FontWeight.w600),
+                Text(
+                  "Terima kasih!",
+                  style: GoogleFonts.urbanist(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
                 ),
-              ),
 
-              const Spacer(),
-            ],
+                const SizedBox(height: 6),
+
+                Text(
+                  "Sekarang, kapan tanggal lahirmu?",
+                  style: GoogleFonts.urbanist(
+                    fontSize: 14,
+                    color: Colors.white70,
+                  ),
+                ),
+
+                const SizedBox(height: 80),
+
+                Container(
+                  width: double.infinity,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF272E49),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    _format(selectedDate),
+                    style: GoogleFonts.urbanist(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  height: 180,
+                  child: CupertinoTheme(
+                    data: const CupertinoThemeData(
+                      brightness: Brightness.dark,
+                      textTheme: CupertinoTextThemeData(
+                        dateTimePickerTextStyle: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    child: CupertinoDatePicker(
+                      mode: CupertinoDatePickerMode.date,
+                      initialDateTime: selectedDate,
+                      minimumDate: DateTime(1950, 1, 1),
+                      maximumDate: DateTime.now(),
+                      onDateTimeChanged: (date) {
+                        setState(() => selectedDate = date);
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

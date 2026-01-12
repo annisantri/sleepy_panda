@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hive/hive.dart';
 import 'home_page.dart';
 
 class RegisterWeightPage extends StatefulWidget {
@@ -9,24 +11,45 @@ class RegisterWeightPage extends StatefulWidget {
   final String gender;
   final DateTime birth;
   final int heightCm;
-  const RegisterWeightPage({required this.email, required this.password, required this.name, required this.gender, required this.birth, required this.heightCm, super.key});
+
+  const RegisterWeightPage({
+    super.key,
+    required this.email,
+    required this.password,
+    required this.name,
+    required this.gender,
+    required this.birth,
+    required this.heightCm,
+  });
 
   @override
   State<RegisterWeightPage> createState() => _RegisterWeightPageState();
 }
 
 class _RegisterWeightPageState extends State<RegisterWeightPage> {
-  final TextEditingController weightController = TextEditingController(text: '60');
+  int selectedWeight = 60;
+  bool _isSubmitting = false;
 
-  void _finish() {
-    // For now we simply navigate to Home and optionally pass user data.
+  Future<void> _finish() async {
+    if (_isSubmitting) return;
+    _isSubmitting = true;
+
+    final box = Hive.box('userBox');
+
+    await box.put('email', widget.email);
+    await box.put('password', widget.password);
+    await box.put('name', widget.name);
+    await box.put('gender', widget.gender);
+    await box.put('birth', widget.birth.toIso8601String());
+    await box.put('height', widget.heightCm);
+    await box.put('weight', selectedWeight);
+    await box.put('isLogin', true);
+
+    if (!mounted) return;
+
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => HomePage(
-          // if your HomePage accepts args, you can pass them; otherwise leave empty
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => const HomePage()),
     );
   }
 
@@ -35,56 +58,88 @@ class _RegisterWeightPageState extends State<RegisterWeightPage> {
     return Scaffold(
       backgroundColor: const Color(0xFF1E2140),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Column(
-            children: [
-              const SizedBox(height: 40),
-              Align(alignment: Alignment.topLeft, child: Text('Terakhir,', style: GoogleFonts.urbanist(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white))),
-              const SizedBox(height: 6),
-              Align(alignment: Alignment.topLeft, child: Text('Berapa berat badan mu?', style: GoogleFonts.urbanist(fontSize: 12, color: Colors.white70))),
-              const SizedBox(height: 60),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _finish, // 👈 TAP DI LUAR PICKER
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 40),
 
-              Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 70,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: const Color(0xFF272E49), borderRadius: BorderRadius.circular(8)),
-                      child: TextField(
-                        controller: weightController,
-                        keyboardType: TextInputType.number,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                        decoration: const InputDecoration(border: InputBorder.none),
-                        onSubmitted: (_) => _finish(),
+                Text(
+                  "Terakhir,",
+                  style: GoogleFonts.urbanist(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+
+                const SizedBox(height: 6),
+
+                Text(
+                  "Berapa berat badanmu?",
+                  style: GoogleFonts.urbanist(
+                    fontSize: 14,
+                    color: Colors.white70,
+                  ),
+                ),
+
+                const SizedBox(height: 80),
+
+                Container(
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF272E49),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '$selectedWeight Kg',
+                    style: GoogleFonts.urbanist(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                GestureDetector(
+                  onTap: () {},
+                  behavior: HitTestBehavior.opaque,
+                  child: SizedBox(
+                    height: 180,
+                    child: CupertinoPicker(
+                      itemExtent: 42,
+                      scrollController: FixedExtentScrollController(
+                        initialItem: selectedWeight - 1,
+                      ),
+                      onSelectedItemChanged: (i) {
+                        setState(() {
+                          selectedWeight = i + 1;
+                        });
+                      },
+                      children: List.generate(
+                        300,
+                            (i) => Center(
+                          child: Text(
+                            '${i + 1}',
+                            style: GoogleFonts.urbanist(
+                              color: Colors.white,
+                              fontSize: 20,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Text('Kg', style: GoogleFonts.urbanist(color: Colors.white70)),
-                  ],
-                ),
-              ),
-
-              const Spacer(),
-
-              SizedBox(
-                width: 306,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: _finish,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF009090),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Selesai', style: GoogleFonts.urbanist(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
-              ),
-              const SizedBox(height: 24),
-            ],
+              ],
+            ),
           ),
         ),
       ),

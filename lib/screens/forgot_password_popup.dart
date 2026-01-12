@@ -16,7 +16,6 @@ class ForgotPasswordPopup extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Garis kecil di atas popup
           Container(
             height: 5,
             width: 60,
@@ -27,7 +26,6 @@ class ForgotPasswordPopup extends StatelessWidget {
           ),
           const SizedBox(height: 30),
 
-          // Judul
           Text(
             "Lupa password?",
             style: GoogleFonts.urbanist(
@@ -38,7 +36,6 @@ class ForgotPasswordPopup extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Deskripsi
           Text(
             "Instruksi untuk melakukan reset password akan dikirim melalui email yang kamu gunakan untuk mendaftar.",
             textAlign: TextAlign.center,
@@ -46,7 +43,6 @@ class ForgotPasswordPopup extends StatelessWidget {
           ),
           const SizedBox(height: 30),
 
-          // Input email
           Container(
             height: 50,
             decoration: BoxDecoration(
@@ -69,13 +65,12 @@ class ForgotPasswordPopup extends StatelessWidget {
           ),
           const SizedBox(height: 25),
 
-          // Tombol reset password
           SizedBox(
             width: double.infinity,
             height: 50,
             child: ElevatedButton(
               onPressed: () {
-                Navigator.pop(context); // tutup popup
+                Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Instruksi reset password telah dikirim melalui email'),

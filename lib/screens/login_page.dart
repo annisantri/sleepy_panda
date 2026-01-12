@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hive/hive.dart';
 import 'forgot_password_popup.dart';
+import 'home_page.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
-  void _showForgotPasswordPopup(BuildContext context) {
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  bool _obscurePassword = true;
+
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  void _showForgotPasswordPopup() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -13,8 +25,46 @@ class LoginPage extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
-      builder: (context) => const ForgotPasswordPopup(),
+      builder: (_) => const ForgotPasswordPopup(),
     );
+  }
+
+  Future<void> _login() async {
+    final box = Hive.box('userBox');
+
+    String emailInput = _emailController.text.trim();
+    String passwordInput = _passwordController.text.trim();
+
+    String? savedEmail = box.get('email');
+    String? savedPassword = box.get('password');
+
+    if (emailInput.isEmpty || passwordInput.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Email dan password wajib diisi"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (emailInput == savedEmail && passwordInput == savedPassword) {
+      await box.put('isLogin', true);
+
+      if (!mounted) return;
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomePage()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Email atau password salah"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override
@@ -28,13 +78,13 @@ class LoginPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 40),
+
               Image.asset(
                 "images/sleepy_panda.png",
                 height: 120,
               ),
               const SizedBox(height: 20),
 
-              const SizedBox(height: 8),
               Text(
                 'Masuk menggunakan akun yang\nsudah kamu daftarkan',
                 textAlign: TextAlign.center,
@@ -42,19 +92,20 @@ class LoginPage extends StatelessWidget {
               ),
               const SizedBox(height: 40),
 
-              // Input Email
-              _buildTextField("Email", Icons.email_outlined),
+              _buildTextField(
+                "Email",
+                Icons.email_outlined,
+                controller: _emailController,
+              ),
               const SizedBox(height: 20),
 
-              // Input Password
-              _buildTextField("Password", Icons.lock_outline, obscure: true),
+              _buildPasswordField(),
               const SizedBox(height: 12),
 
-              // Lupa Password
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => _showForgotPasswordPopup(context),
+                  onPressed: _showForgotPasswordPopup,
                   child: Text(
                     "Lupa Password?",
                     style: GoogleFonts.urbanist(
@@ -66,11 +117,9 @@ class LoginPage extends StatelessWidget {
               ),
               const SizedBox(height: 30),
 
-              // Tombol Masuk
-              _buildButton(context, "Masuk", "/home"),
+              _buildButton(context, "Masuk"),
               const SizedBox(height: 25),
 
-              // Teks bawah
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -98,8 +147,11 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  // Widget Input
-  Widget _buildTextField(String hint, IconData icon, {bool obscure = false}) {
+  Widget _buildTextField(
+      String hint,
+      IconData icon, {
+        required TextEditingController controller,
+      }) {
     return Container(
       width: 306,
       height: 50,
@@ -109,7 +161,7 @@ class LoginPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: TextField(
-        obscureText: obscure,
+        controller: controller,
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           icon: Icon(icon, color: Colors.white54),
@@ -121,13 +173,46 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  // Widget Tombol
-  Widget _buildButton(BuildContext context, String text, String route) {
+  Widget _buildPasswordField() {
+    return Container(
+      width: 306,
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF272E49),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: TextField(
+        controller: _passwordController,
+        obscureText: _obscurePassword,
+        style: const TextStyle(color: Colors.white),
+        decoration: InputDecoration(
+          icon: const Icon(Icons.lock_outline, color: Colors.white54),
+          hintText: "Password",
+          hintStyle: const TextStyle(color: Colors.white54),
+          border: InputBorder.none,
+          suffixIcon: IconButton(
+            icon: Icon(
+              _obscurePassword ? Icons.visibility_off : Icons.visibility,
+              color: Colors.white54,
+            ),
+            onPressed: () {
+              setState(() {
+                _obscurePassword = !_obscurePassword;
+              });
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildButton(BuildContext context, String text) {
     return SizedBox(
       width: 306,
       height: 50,
       child: ElevatedButton(
-        onPressed: () => Navigator.pushNamed(context, route),
+        onPressed: _login,
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF009090),
           shape: RoundedRectangleBorder(
